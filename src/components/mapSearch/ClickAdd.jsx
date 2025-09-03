@@ -106,6 +106,11 @@ export function ClickAdd({ searchPlace, lat, lng, name, addLatlng, addName, setA
                                     <span role="img" aria-label="shopping">🛍️</span> {station.shopping.place_name}
                                 </div>
                             )}
+                            {station.coinKaraoke && (
+                                <div style={{ color: "darkgreen", fontSize: "0.9em", marginTop: "3px" }}>
+                                    <span role="img" aria-label="coin-karaoke">🎤</span> {station.coinKaraoke.place_name}
+                                </div>
+                            )}
                         </div>
                     )}
                 </MapMarker>

@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Map, MapMarker, useKakaoLoader, useMap } from 'react-kakao-maps-sdk'
 import ClickAdd from './ClickAdd';
-import searchBtn from '../../images/search.png'
-import Target from '../../images/target.png'
 
 const SearchResult = ({ places, setClickPlace, setLat, setLng, setName }) => {
   const map = useMap();
@@ -263,93 +261,111 @@ export function LandingPage() {
     map.setCenter(new window.kakao.maps.LatLng(center_WGS.lat, center_WGS.lng));
     map.setLevel(7); // 사용자가 요청한 확대 거리 조정을 위해 레벨을 5로 설정
 
-    if (points.length === 2) {
-      let dist = Math.sqrt(Math.pow(points[0].x - points[1].x, 2) + Math.pow(points[0].y - points[1].y, 2));
-      let radius = Math.min(dist / 2, 20000); // 카카오 API는 반경 20km 제한이 있습니다.
+    // Calculate radius for N points: max distance from centroid to any input point
+    let max_dist_from_center = 0;
+    points.forEach(p => {
+      const d = Math.sqrt(Math.pow(center_WTM.x - p.x, 2) + Math.pow(center_WTM.y - p.y, 2));
+      max_dist_from_center = Math.max(max_dist_from_center, d);
+    });
+    let radius = Math.min(max_dist_from_center, 20000); // 카카오 API는 반경 20km 제한이 있습니다.
 
-      const ps = new window.kakao.maps.services.Places();
-      ps.keywordSearch('지하철역', (data, status, _pagination) => {
-        if (status === window.kakao.maps.services.Status.OK) {
-          const stationsInRadius = data.filter(station => {
-            const station_WTM = new_gtot(station.y, station.x);
-            const d = Math.sqrt(Math.pow(center_WTM.x - station_WTM.x, 2) + Math.pow(center_WTM.y - station_WTM.y, 2));
-            return d <= radius;
-          });
+    const ps = new window.kakao.maps.services.Places();
+    ps.keywordSearch('지하철역', (data, status, _pagination) => {
+      if (status === window.kakao.maps.services.Status.OK) {
+        const stationsInRadius = data.filter(station => {
+          const station_WTM = new_gtot(station.y, station.x);
+          const d = Math.sqrt(Math.pow(center_WTM.x - station_WTM.x, 2) + Math.pow(center_WTM.y - station_WTM.y, 2));
+          return d <= radius;
+        });
 
-          if (stationsInRadius.length === 0) {
-            setSubwayStations([]);
-            alert("중간 지점 근처에 지하철역이 없습니다.");
-            return;
-          }
+        if (stationsInRadius.length === 0) {
+          setSubwayStations([]);
+          alert("중간 지점 근처에 지하철역이 없습니다.");
+          return;
+        }
 
-          const placesService = new window.kakao.maps.services.Places();
+        const placesService = new window.kakao.maps.services.Places();
 
-          const searchPromises = stationsInRadius.map(station => {
-            return new Promise(async (resolve) => {
-              const stationLocation = new window.kakao.maps.LatLng(station.y, station.x);
+        const searchPromises = stationsInRadius.map(station => {
+          return new Promise(async (resolve) => {
+            const stationLocation = new window.kakao.maps.LatLng(station.y, station.x);
 
-              const search = (keyword) => new Promise(res => {
-                placesService.keywordSearch(keyword, (data, status) => {
-                  if (status === window.kakao.maps.services.Status.OK && data.length > 0) {
-                    res(data[0]);
-                  } else {
-                    res(null);
-                  }
-                }, { location: stationLocation, radius: 1000, sort: window.kakao.maps.services.SortBy.ACCURACY });
-              });
+            const search = (keyword) => new Promise(res => {
+              placesService.keywordSearch(keyword, (data, status) => {
+                if (status === window.kakao.maps.services.Status.OK && data.length > 0) {
+                  res(data[0]);
+                } else {
+                  res(null);
+                }
+              }, { location: stationLocation, radius: 1000, sort: window.kakao.maps.services.SortBy.ACCURACY });
+            });
 
-              // PC방 검색
-              let pcbang = await search("제로백PC방");
-              if (!pcbang) {
-                pcbang = await search("레드포스PC방");
-              }
+            // PC방 검색
+            let pcbang = await search("제로백PC방");
+            if (!pcbang) {
+              pcbang = await search("레드포스PC방");
+            }
 
-              // 맛집 검색
-              const restaurant = await search("맛집");
+            // 맛집 검색
+            const restaurant = await search("맛집");
 
-              // 당구장 검색
-              const billiards = await search("당구장");
+            // 당구장 검색
+            const billiards = await search("당구장");
 
-              // 볼링장 검색
-              const bowling = await search("볼링장");
+            // 볼링장 검색
+            const bowling = await search("볼링장");
 
-              // 쇼핑센터 검색
-              const shopping = await search("쇼핑센터");
+            // 쇼핑센터 검색
+            const shopping = await search("쇼핑센터");
 
-              resolve({ 
-                  ...station, 
-                  pcbang, 
-                  restaurant,
-                  billiards,
-                  bowling,
-                  shopping
-              });
+            // 코인노래방 검색
+            const coinKaraoke = await search("코인노래방");
+
+            resolve({ 
+                ...station, 
+                pcbang, 
+                restaurant,
+                billiards,
+                bowling,
+                shopping,
+                coinKaraoke
             });
           });
+        });
 
-          Promise.all(searchPromises).then(stationsWithInfo => {
-            setSubwayStations(stationsWithInfo);
-            const pcbangCount = stationsWithInfo.filter(s => s.pcbang).length;
-            const restaurantCount = stationsWithInfo.filter(s => s.restaurant).length;
-            if (pcbangCount === 0 && restaurantCount === 0) {
-              alert("주변 지하철역 근처에 PC방이나 맛집이 없습니다.");
-            } else if (pcbangCount === 0) {
-              alert("주변 지하철역 근처에 '제로백PC방' 또는 '레드포스PC방'이 없습니다.");
-            } else if (restaurantCount === 0) {
-              alert("주변 지하철역 근처에 맛집이 없습니다.");
-            }
-          });
-        } else {
-            alert("지하철역 검색 중 오류가 발생했습니다.");
-        }
-      }, {
-        location: new window.kakao.maps.LatLng(center_WGS.lat, center_WGS.lng),
-        radius: radius
-      });
-    } else {
-      // For more than 2 points, just show the center for now.
-      // You can add more complex logic here if needed.
-    }
+        Promise.all(searchPromises).then(stationsWithInfo => {
+          setSubwayStations(stationsWithInfo);
+          const pcbangCount = stationsWithInfo.filter(s => s.pcbang).length;
+          const restaurantCount = stationsWithInfo.filter(s => s.restaurant).length;
+          const billiardsCount = stationsWithInfo.filter(s => s.billiards).length;
+          const bowlingCount = stationsWithInfo.filter(s => s.bowling).length;
+          const shoppingCount = stationsWithInfo.filter(s => s.shopping).length;
+          const coinKaraokeCount = stationsWithInfo.filter(s => s.coinKaraoke).length;
+
+          if (pcbangCount === 0 && restaurantCount === 0 && billiardsCount === 0 && bowlingCount === 0 && shoppingCount === 0 && coinKaraokeCount === 0) {
+            alert("주변 지하철역 근처에 PC방이나 맛집, 당구장, 볼링장, 쇼핑센터, 코인노래방이 없습니다.");
+          } else if (pcbangCount === 0) {
+            alert("주변 지하철역 근처에 '제로백PC방' 또는 '레드포스PC방'이 없습니다.");
+          } else if (restaurantCount === 0) {
+            alert("주변 지하철역 근처에 맛집이 없습니다.");
+          } else if (billiardsCount === 0) {
+            alert("주변 지하철역 근처에 당구장이 없습니다.");
+          } else if (bowlingCount === 0) {
+            alert("주변 지하철역 근처에 볼링장이 없습니다.");
+          }
+           else if (shoppingCount === 0) {
+            alert("주변 지하철역 근처에 쇼핑센터가 없습니다.");
+          } else if (coinKaraokeCount === 0) {
+            alert("주변 지하철역 근처에 코인노래방이 없습니다.");
+          }
+        });
+      } else {
+          alert("지하철역 검색 중 오류가 발생했습니다.");
+      }
+    }, {
+      location: new window.kakao.maps.LatLng(center_WGS.lat, center_WGS.lng),
+      radius: radius
+    });
   };
 
   return (
@@ -397,11 +413,11 @@ export function LandingPage() {
                   <form id="form_2" onSubmit={handleSubmit}>
                     <button className='searchBtn' type="button" onClick={set_loc}
                       style={{ margin: '5px' }}>
-                      <img src={Target} width='25px' alt="target" />
+                      <i class="fas fa-location-crosshairs"></i>
                     </button>
                     <input type="text" placeholder=' 출발지를 입력해 주세요!' onChange={onChange} value={inputText} id="keyword" size="30"></input>
-                    <button className='searchBtn' type="button" onClick={er}>지우기</button>
-                    <button className='searchBtn' type="submit" id="ser"><img src={searchBtn} width="18px" alt="search" /></button>
+                    <button className='searchBtn' type="button" onClick={er}>X</button>
+                    <button className='searchBtn' type="submit" id="ser"><i class="fas fa-search"></i></button>
                   </form>
                 </div>
               </div>
@@ -413,6 +429,7 @@ export function LandingPage() {
             <div id="overlay" className="bg_white">
                 <div id="menu_wrap" className="bg_white">
                     <div className='start_bd'>
+                        <h3>추가한 지점</h3>
                         <button id="addbtn2" className='addbtn' onClick={() => start(map, addLatlng)}>중간 장소 찾기</button>
                         <div>{addName.map((a, i) => (
 

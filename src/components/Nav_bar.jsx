@@ -10,7 +10,8 @@ export function Nav_bar(props) {
                 <Container>
                     <Navbar.Brand href="/"><img src={Img} width="30px" /></Navbar.Brand>
                     <Nav className="me-auto">
-                        <Nav.Link href="/">Home</Nav.Link>
+
+                        <Nav.Link href="/" style={{color:"black"}}><p>중간지점을 어디로 잡아야하는지 고민이 된다면?</p>미드라이너</Nav.Link>
                     </Nav>
 
                 </Container>
