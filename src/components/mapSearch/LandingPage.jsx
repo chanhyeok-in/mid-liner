@@ -2,18 +2,11 @@ import React, { useState, useEffect } from 'react'
 import { Map, MapMarker, useKakaoLoader, useMap } from 'react-kakao-maps-sdk'
 import ClickAdd from './ClickAdd';
 
-const SearchResult = ({ places, setClickPlace, setLat, setLng, setName }) => {
-  const map = useMap();
+const SearchResult = ({ places, onPlaceSelect }) => {
   return (
     <ul id="placesList">
       {places.map((place, i) => (
-        <li key={i} className="item" onClick={() => {
-          setClickPlace(place.address_name);
-          setLat(place.y);
-          setLng(place.x);
-          setName(place.place_name);
-          map.setCenter(new window.kakao.maps.LatLng(place.y, place.x));
-        }}>
+        <li key={i} className="item" onClick={() => onPlaceSelect(place)}>
           <span className={`markerbg marker_${i + 1}`}></span>
           <div className="info">
             <h5>{place.place_name}</h5>
@@ -47,9 +40,9 @@ const ConfirmationDialog = ({ position, onConfirm, onCancel }) => {
       padding: '10px',
       borderRadius: '5px',
       zIndex: 2, // Above map and menu_wrap2
-      top: map.getProjection().pointFromCoords(new window.kakao.maps.LatLng(position.lat, position.lng)).y,
-      left: map.getProjection().pointFromCoords(new window.kakao.maps.LatLng(position.lat, position.lng)).x,
-      transform: 'translate(-50%, -100%)', // Position above the clicked point
+      top: '50%', // Center vertically on screen
+      left: '50%', // Center horizontally on screen
+      transform: 'translate(-50%, -50%)', // Adjust for dialog's own size to truly center
       border: '1px solid #ccc',
       boxShadow: '2px 2px 5px rgba(0,0,0,0.2)'
     }}>
@@ -64,6 +57,7 @@ const ConfirmationDialog = ({ position, onConfirm, onCancel }) => {
 export function LandingPage() {
   const [inputText, setInputText] = useState('')
   const [places, setPlaces] = useState([])
+  const [selectedPlaceMarker, setSelectedPlaceMarker] = useState(null); // New state for selected search result marker
   const [clickPlace, setClickPlace] = useState('');
   const [name, setName] = useState('');
   const [lat, setLat] = useState(37.566826004661);
@@ -240,6 +234,16 @@ export function LandingPage() {
     };
   }
 
+  const handlePlaceSelect = (place) => {
+    setSelectedPlaceMarker(place);
+    if (map) {
+      map.setCenter(new window.kakao.maps.LatLng(place.y, place.x));
+    }
+    // Clear previous search results if desired
+    setPlaces([]);
+    setInputText(place.place_name); // Set input text to selected place name
+  };
+
   const start = (map, addLatlng) => {
     if (addLatlng.length < 2) {
       alert("출발지를 2곳 이상 추가해주세요.");
@@ -381,6 +385,12 @@ export function LandingPage() {
             onClick={handleMapClick}
             onCreate={setMap}
           >
+            {selectedPlaceMarker && (
+              <MapMarker
+                position={{ lat: selectedPlaceMarker.y, lng: selectedPlaceMarker.x }}
+                title={selectedPlaceMarker.place_name}
+              />
+            )}
             <ClickAdd
               searchPlace={clickPlace}
               lat={lat}
@@ -422,7 +432,7 @@ export function LandingPage() {
                 </div>
               </div>
               <hr />
-              <SearchResult places={places} setClickPlace={setClickPlace} setLat={setLat} setLng={setLng} setName={setName} />
+              <SearchResult places={places} onPlaceSelect={handlePlaceSelect} />
               <div id="pagination"></div>
             </div>
             {/* Overlay content moved from ClickAdd.jsx */}
