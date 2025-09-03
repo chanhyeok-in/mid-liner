@@ -68,6 +68,7 @@ export function ClickAdd({ searchPlace, lat, lng, name, addLatlng, addName, setA
                     title={station.place_name}
                     onMouseOver={() => setHoveredStation(station.id)}
                     onMouseOut={() => setHoveredStation(null)}
+                    onClick={() => setHoveredStation(prevId => (prevId === station.id ? null : station.id))}
                 >
                     {hoveredStation === station.id && (
                         <div style={{

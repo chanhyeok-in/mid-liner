@@ -51,3 +51,15 @@
     font-size: 12px;
     border-radius: 10px;
 }
+
+@media (max-width: 1400px) {
+    #menu_wrap2 {
+        height: 20%;
+    }
+    #overlay {
+        top: 80%;
+        left: 0;
+        bottom: 0;
+        height: 30%;
+    }
+}
