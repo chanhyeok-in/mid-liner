@@ -91,6 +91,21 @@ export function ClickAdd({ searchPlace, lat, lng, name, addLatlng, addName, setA
                                     <span role="img" aria-label="restaurant">🍽️</span> {station.restaurant.place_name}
                                 </div>
                             )}
+                            {station.billiards && (
+                                <div style={{ color: "green", fontSize: "0.9em", marginTop: "3px" }}>
+                                    <span role="img" aria-label="billiards">🎱</span> {station.billiards.place_name}
+                                </div>
+                            )}
+                            {station.bowling && (
+                                <div style={{ color: "purple", fontSize: "0.9em", marginTop: "3px" }}>
+                                    <span role="img" aria-label="bowling">🎳</span> {station.bowling.place_name}
+                                </div>
+                            )}
+                            {station.shopping && (
+                                <div style={{ color: "orange", fontSize: "0.9em", marginTop: "3px" }}>
+                                    <span role="img" aria-label="shopping">🛍️</span> {station.shopping.place_name}
+                                </div>
+                            )}
                         </div>
                     )}
                 </MapMarker>

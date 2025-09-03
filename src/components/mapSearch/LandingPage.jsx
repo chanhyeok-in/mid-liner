@@ -287,8 +287,6 @@ export function LandingPage() {
           const searchPromises = stationsInRadius.map(station => {
             return new Promise(async (resolve) => {
               const stationLocation = new window.kakao.maps.LatLng(station.y, station.x);
-              let foundPcbang = null;
-              let foundRestaurant = null;
 
               const search = (keyword) => new Promise(res => {
                 placesService.keywordSearch(keyword, (data, status) => {
@@ -297,19 +295,35 @@ export function LandingPage() {
                   } else {
                     res(null);
                   }
-                }, { location: stationLocation, radius: 500, sort: window.kakao.maps.services.SortBy.ACCURACY });
+                }, { location: stationLocation, radius: 1000, sort: window.kakao.maps.services.SortBy.ACCURACY });
               });
 
               // PC방 검색
-              foundPcbang = await search("제로백PC방");
-              if (!foundPcbang) {
-                foundPcbang = await search("레드포스PC방");
+              let pcbang = await search("제로백PC방");
+              if (!pcbang) {
+                pcbang = await search("레드포스PC방");
               }
 
               // 맛집 검색
-              foundRestaurant = await search("맛집");
+              const restaurant = await search("맛집");
 
-              resolve({ ...station, pcbang: foundPcbang, restaurant: foundRestaurant });
+              // 당구장 검색
+              const billiards = await search("당구장");
+
+              // 볼링장 검색
+              const bowling = await search("볼링장");
+
+              // 쇼핑센터 검색
+              const shopping = await search("쇼핑센터");
+
+              resolve({ 
+                  ...station, 
+                  pcbang, 
+                  restaurant,
+                  billiards,
+                  bowling,
+                  shopping
+              });
             });
           });
 
