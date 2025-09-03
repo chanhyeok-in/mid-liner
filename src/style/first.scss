@@ -1,0 +1,30 @@
+.first_container {
+    width: 100vw;
+    height: calc(var(--vh, 1vh) * 100);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-color: #270042; // New background color
+}
+.first_title {
+    font-weight: bold;
+    font-size: 64px;
+    font-family: Verdana;
+    color: #8E96FF; // New text color
+    padding-bottom: 7vh;
+}
+.title_small {
+    font-size: 40px;
+}
+@media (max-height: 680px){//, screen and (orientation: portrait) {
+    .first_title {
+        font-weight: bold;
+        font-size: 18px;
+        font-family: Verdana;
+        color: #8E96FF; // New text color
+    }
+    .title_small {
+        font-size: small;
+    }
+}

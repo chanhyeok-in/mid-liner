@@ -1,0 +1,40 @@
+.login {
+    height: calc(var(--vh, 1vh) * 100);
+    position: relative;
+    background-color: #270042; // New background color
+}
+.login>nav {
+    position:fixed;
+    width: 100%;
+}
+.login_b {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    padding-bottom: 150px;
+}
+.login_b>form>div, .login_b>form>button {
+    width: 300px;
+}
+.login_b>form>button {
+    background-color: #392AE0; // New button color
+    border: 1px solid #392AE0; // New button border
+
+}
+
+.login_b>form>button {
+    box-shadow: none;
+}
+.login_b>form>button:hover, .login_b>form>button:focus, .login_b>form>button:active {
+    border: 1px solid #6171FF; // New border color
+    background-color: #6171FF; // New background color
+    color: white; // New text color
+    box-shadow: none !important;
+}
+.login_b>form>div>input:focus {
+    border-color: #6171FF; // New border color
+    box-shadow: 0 0 0 .25rem rgba(97, 113, 255, 0.25); // New box-shadow color
+}
